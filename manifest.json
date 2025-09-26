@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "复制所有标签页URL",
+  "version": "1.0.0",
+  "description": "一键复制所有打开标签页的URL到剪切板",
+  "permissions": [
+    "tabs",
+    "activeTab"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "复制所有标签页URL"
+  }
+}
