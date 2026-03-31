@@ -3,6 +3,7 @@ const elements = {
     tabCount: document.getElementById('tabCount'),
     copyAllUrls: document.getElementById('copyAllUrls'),
     copyCurrentWindow: document.getElementById('copyCurrentWindow'),
+    openIncognito: document.getElementById('openIncognito'),
     status: document.getElementById('status'),
     statusText: document.getElementById('statusText'),
     includeTitle: document.getElementById('includeTitle'),
@@ -71,6 +72,9 @@ function bindEventListeners() {
         copyUrls(currentWindowTabs, '当前窗口');
     });
     
+    // 无痕模式打开当前页面
+    elements.openIncognito.addEventListener('click', openInIncognito);
+
     // 选项变更时重新加载标签页信息
     elements.includeTitle.addEventListener('change', updateUI);
     elements.onePerLine.addEventListener('change', updateUI);
@@ -159,6 +163,22 @@ async function copyToClipboard(text) {
     } catch (error) {
         console.error('剪切板操作失败:', error);
         throw new Error('无法访问剪切板');
+    }
+}
+
+async function openInIncognito() {
+    try {
+        const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        if (!activeTab || !activeTab.url) {
+            showStatus('无法获取当前页面URL', 'error');
+            return;
+        }
+        await chrome.windows.create({ url: activeTab.url, incognito: true });
+        showStatus('已在无痕窗口中打开', 'success');
+        setTimeout(() => window.close(), 1000);
+    } catch (error) {
+        console.error('打开无痕窗口失败:', error);
+        showStatus('打开无痕窗口失败，请检查是否允许扩展在无痕模式下运行', 'error');
     }
 }
 
